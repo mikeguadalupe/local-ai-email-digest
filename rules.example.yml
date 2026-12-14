@@ -1,0 +1,72 @@
+# Copy to rules.yml and add domains you already know
+# (banks, utilities, and anything else you want pre-sorted without the model).
+# First matching rule wins. Domain matches the From address (exact domain or
+# a subdomain, case-insensitive). Addresses are exact email matches.
+# subject_keywords are optional case-insensitive substrings of Subject.
+#
+# List-Unsubscribe is handled in code after these rules: marketing goes to
+# promos, receipt/renewal wording goes to subscriptions.
+
+rules:
+  - category: security alerts
+    action: archive
+    domains:
+      - accounts.google.com
+      - no-reply.accounts.google.com
+      - appleid.apple.com
+      - accountprotection.microsoft.com
+    addresses:
+      - no-reply@accounts.google.com
+      - noreply@google.com
+    subject_keywords:
+      - security alert
+      - new sign-in
+      - new sign in
+      - suspicious
+      - 2-step verification
+      - two-step verification
+      - password changed
+      - recovery phone
+
+  - category: orders/shipping
+    action: archive
+    domains:
+      - amazon.com
+      - amazon.co.uk
+      - marketplace.amazon.com
+      - ups.com
+      - ups.email
+      - fedex.com
+      - usps.com
+      - email.usps.com
+      - informeddelivery.usps.com
+      - dhl.com
+      - shopify.com
+      - ebay.com
+
+  - category: bills/receipts
+    action: pay
+    domains:
+      - paypal.com
+      - stripe.com
+      - intuit.com
+      - square.com
+      - venmo.com
+      - att.com
+      - verizon.com
+      - t-mobile.com
+      - tmobile.com
+      - spectrum.com
+      - geico.com
+      - statefarm.com
+
+  - category: subscriptions
+    action: archive
+    domains:
+      - netflix.com
+      - spotify.com
+      - apple.com
+      - github.com
+      - adobe.com
+      - microsoft.com
+      - disneyplus.com

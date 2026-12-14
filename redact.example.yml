@@ -1,0 +1,12 @@
+# Copy to redact.yml on your home server (chmod 600). Never commit the real file.
+# Each entry is replaced with [REDACTED] in every log line and digest row.
+# Placeholders only in this example — fill in real names and addresses yourself.
+
+names:
+  - "Example Spouse Name"
+  - "Example Nickname"
+
+addresses:
+  - "spouse@example.com"
+  - "123 Example Lane, Example City, TX 00000"
+  - "555-555-0100"

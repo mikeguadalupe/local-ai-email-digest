@@ -1,0 +1,21 @@
+[Unit]
+Description=local-ai-email-digest (read-only daily Gmail digest)
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Placeholders: replace YOUR_USER with the Linux user that owns the project
+# folder and can run "docker compose" (member of the docker group), and set
+# WorkingDirectory to wherever you unpacked this project, e.g.
+# /home/YOUR_USER/local-ai-email-digest or /opt/local-ai-email-digest.
+User=YOUR_USER
+Group=YOUR_USER
+WorkingDirectory=/opt/local-ai-email-digest
+Environment=TZ=America/Chicago
+# A CPU-only batch of many messages can take a while. Do not use the default 90s start timeout.
+TimeoutStartSec=2h
+ExecStart=/usr/bin/docker compose run --rm sorter
+StandardOutput=journal
+StandardError=journal

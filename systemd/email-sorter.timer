@@ -1,0 +1,11 @@
+[Unit]
+Description=Run local-ai-email-digest at 07:00 America/Chicago
+
+[Timer]
+OnCalendar=*-*-* 07:00:00 America/Chicago
+Persistent=true
+AccuracySec=1min
+Unit=email-sorter.service
+
+[Install]
+WantedBy=timers.target

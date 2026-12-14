@@ -1,0 +1,13 @@
+.env
+redact.yml
+rules.yml
+data/
+digest/
+ntfy-cache/
+*.log
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.bak
+.DS_Store

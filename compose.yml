@@ -1,0 +1,75 @@
+# local-ai-email-digest — phase 1 (read-only digest).
+# Start the always-on services with:
+#   docker compose up -d digest-web ntfy
+# The systemd timer starts the sorter:
+#   docker compose run --rm sorter
+#
+# Set BIND_IP and OLLAMA_URL in .env (docker compose reads .env automatically).
+#
+# WARNING: Docker-published ports bypass ufw. These binds use ${BIND_IP},
+# which must be your Tailscale IP. Never change them to 0.0.0.0, a LAN IP,
+# or a bare "8780:8080" publish.
+
+services:
+  sorter:
+    build: .
+    env_file: .env
+    volumes:
+      - ./data:/data
+      - ./digest:/digest
+      - ./rules.yml:/app/rules.yml:ro
+      - ./redact.yml:/app/redact.yml:ro
+    environment:
+      OLLAMA_URL: ${OLLAMA_URL:?set OLLAMA_URL in .env (e.g. http://100.x.y.z:11434)}
+      OLLAMA_MODEL: qwen3:8b
+      NTFY_URL: http://ntfy:8080
+    restart: "no"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    init: true
+
+  digest-web:
+    image: nginx:alpine
+    user: "101:101"
+    volumes:
+      - ./digest:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "${BIND_IP:?set BIND_IP to your Tailscale IP}:8780:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:uid=101,gid=101
+      - /var/run
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+
+  ntfy:
+    image: binwiederhier/ntfy
+    user: "1000:1000"
+    command: ["serve"]
+    environment:
+      NTFY_BASE_URL: http://${BIND_IP:?set BIND_IP to your Tailscale IP}:8781
+      NTFY_LISTEN_HTTP: ":8080"
+      NTFY_CACHE_FILE: /var/cache/ntfy/cache.db
+      NTFY_BEHIND_PROXY: "false"
+    volumes:
+      - ./ntfy-cache:/var/cache/ntfy
+    ports:
+      - "${BIND_IP:?set BIND_IP to your Tailscale IP}:8781:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
